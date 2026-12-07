@@ -1,0 +1,40 @@
+[
+  {
+    "test": "CTX version",
+    "status": "passed",
+    "seconds": 0.201679041,
+    "detail": "ctxloop 0.3.5"
+  },
+  {
+    "test": "CTX-01 build",
+    "status": "passed",
+    "seconds": 0.857754666,
+    "detail": "Graph ready (full build, 0.7s): 8 nodes, 11 edges, 2 communities, 5 code symbols.\n  map:    /private/var/folders/y_/xkbtv2z52pvchypdxsp2c3x5sbp9gb/T/tmp32r1rxy1/graphify-out/graph.html\n  report: /private/var/folders/y_/xkbtv2z52pvchypdxsp2c3x5sbp9gb/T/tmp32r1rxy1/graphify-out/GRAPH_REPORT.md\n"
+  },
+  {
+    "test": "CTX-03 cold pack",
+    "status": "passed",
+    "seconds": 0.17906612500000008,
+    "detail": {
+      "characters": 1068,
+      "output": "# Context pack: price employee loyalty\n\ntop matches: price(), Pricing.test_loyalty(), Pricing.test_employee() \u00b7 5 symbols in full \u00b7 2 files \u00b7 budget 8000 tokens\n\n## Core\n\n### price() \u2014 pricing.py:1-2\n```python\ndef price(cents, employee=False, loyalty=False):\n    return round(cents * (0.8 if employee else 0.95 if loyalty else 1))\n```\n\n### Pricing.test_loyalty() \u2014 test_pricing.py:5-5\n```python\n def test_loyalty(self): self.assertEqual(price(10000,False,True),9500)\n```\n\n### Pricing.test_employee() \u2014 test_pricing.py:4-4\n```python\n def test_employee(self): self.assertEqual(price(10000,True,True),8000)\n```\n\n## Supporting code\n\n### Pricing.test_regression() \u2014 test_pricing.py:6-6\n```python\n def test_regression(self): self.assertEqual(price(5000,True,True),4000)\n```\n\n### Pricing \u2014 test_pricing.py:3-6\n```python\nclass Pricing(unittest.TestCase):\n def test_employee(self): self.assertEqual(price(10000,True,True),8000)\n def test_loyalty(self): self.assertEqual(price(10000,False,True),9500)\n def test_regression(self): self.assertEqual(price(5000,True,True),4000)\n```\n"
+    }
+  },
+  {
+    "test": "CTX-02 repeated pack",
+    "status": "passed",
+    "seconds": 0.17490254199999988,
+    "detail": {
+      "characters": 1068,
+      "output": "# Context pack: price employee loyalty\n\ntop matches: price(), Pricing.test_loyalty(), Pricing.test_employee() \u00b7 5 symbols in full \u00b7 2 files \u00b7 budget 8000 tokens\n\n## Core\n\n### price() \u2014 pricing.py:1-2\n```python\ndef price(cents, employee=False, loyalty=False):\n    return round(cents * (0.8 if employee else 0.95 if loyalty else 1))\n```\n\n### Pricing.test_loyalty() \u2014 test_pricing.py:5-5\n```python\n def test_loyalty(self): self.assertEqual(price(10000,False,True),9500)\n```\n\n### Pricing.test_employee() \u2014 test_pricing.py:4-4\n```python\n def test_employee(self): self.assertEqual(price(10000,True,True),8000)\n```\n\n## Supporting code\n\n### Pricing.test_regression() \u2014 test_pricing.py:6-6\n```python\n def test_regression(self): self.assertEqual(price(5000,True,True),4000)\n```\n\n### Pricing \u2014 test_pricing.py:3-6\n```python\nclass Pricing(unittest.TestCase):\n def test_employee(self): self.assertEqual(price(10000,True,True),8000)\n def test_loyalty(self): self.assertEqual(price(10000,False,True),9500)\n def test_regression(self): self.assertEqual(price(5000,True,True),4000)\n```\n"
+    }
+  },
+  {
+    "test": "CTX-07 changed source after rebuild",
+    "status": "passed",
+    "seconds": 0.9035010829999999,
+    "detail": {
+      "characters": 1068
+    }
+  }
+]

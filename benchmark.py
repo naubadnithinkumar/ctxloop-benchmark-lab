@@ -20,7 +20,16 @@ if any(os.environ.get(k) for k in keys):
   if not all(math.isfinite(float(os.environ[k])) and float(os.environ[k])>=0 for k in keys): raise ValueError()
  except (ValueError,KeyError): p.error('provide all three finite nonnegative pricing rates or unset all three')
 else: print('Pricing omitted: token metrics only',flush=True)
+if adapter.name=='codex.sh':
+ # Fail fast (before any measured run) if Codex auth/connectivity is broken; nothing is written to runs.jsonl.
+ try: pf=subprocess.run([str(adapter),'--preflight'],capture_output=True,text=True,timeout=300)
+ except subprocess.TimeoutExpired: sys.exit('Preflight failed [network]: Codex preflight timed out')
+ try: info=json.loads(pf.stdout.strip().splitlines()[-1])
+ except Exception: info={}
+ if pf.returncode or not info.get('ok'): sys.exit('Preflight failed [%s]: %s'%(info.get('failure_class','unclassified'),info.get('detail') or pf.stderr[-1000:] or pf.stdout[-1000:]))
+ print('Preflight OK:',pf.stdout.strip().splitlines()[-1],flush=True)
 experiment=uuid.uuid4().hex
+SYSTEMIC={'auth','network','dependency','unclassified'}; failures=[]
 print('Experiment:',experiment,flush=True)
 rule='Approved decision D-001: employee discounts cannot stack with loyalty rewards; employee discount takes precedence.'
 (ROOT/'results').mkdir(exist_ok=True)
@@ -36,12 +45,16 @@ for run in range(a.runs):
    required=['input_tokens','cached_input_tokens','output_tokens']
    valid=proc.returncode==0 and all(isinstance(metrics.get(k),int) and metrics[k]>=0 for k in required) and metrics['cached_input_tokens']<=metrics['input_tokens']
    if not valid:
-    record=dict(experiment=experiment,run=run+1,mode=mode,agent_exit=proc.returncode,elapsed_seconds=elapsed,public_pass=None,hidden_pass=None,metrics_valid=False,metrics=metrics,status='infrastructure_failure',agent_stderr=proc.stderr[-4000:])
+    fc=metrics.get('failure_class') if isinstance(metrics.get('failure_class'),str) else 'unclassified'
+    status='agent_failure' if fc=='agent_execution' else 'infrastructure_failure'
+    record=dict(experiment=experiment,run=run+1,mode=mode,agent_exit=proc.returncode,elapsed_seconds=elapsed,public_pass=None,hidden_pass=None,metrics_valid=False,metrics={},status=status,failure_class=fc,failure_detail=metrics.get('detail'),agent_stderr=proc.stderr[-4000:])
     with (ROOT/'results/runs.jsonl').open('a') as f: f.write(json.dumps(record)+'\n')
-    print('Adapter failed; stopping experiment:',proc.stderr or proc.stdout[-2000:],file=sys.stderr)
-    raise SystemExit(1)
+    print('Adapter failed [%s] %s %d:'%(fc,mode,run+1),proc.stderr or proc.stdout[-2000:],file=sys.stderr); failures.append(fc)
+    if fc in SYSTEMIC: print('Systemic failure; stopping experiment',file=sys.stderr); raise SystemExit(1)
+    continue
    public=subprocess.run(['node','--test'],cwd=workspace,capture_output=True,text=True)
    hidden=subprocess.run(['node','--test',str(ROOT/'hidden-tests/loyalty.mjs')],env=env,capture_output=True,text=True)
    record=dict(experiment=experiment,status='completed',run=run+1,mode=mode,agent_exit=proc.returncode,elapsed_seconds=elapsed,public_pass=public.returncode==0,hidden_pass=hidden.returncode==0,metrics_valid=valid,metrics=metrics,hidden_output=hidden.stdout,agent_stderr=proc.stderr[-2000:])
    with (ROOT/'results/runs.jsonl').open('a') as f: f.write(json.dumps(record)+'\n')
    print(mode,run+1,'quality',record['public_pass'] and record['hidden_pass'],'metrics',valid,flush=True)
+if failures: raise SystemExit(1)

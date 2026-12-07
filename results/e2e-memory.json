@@ -1,0 +1,86 @@
+[
+  {
+    "test": "MEM-01 record",
+    "status": "passed",
+    "seconds": 0.06408924999999999,
+    "detail": null
+  },
+  {
+    "test": "MEM-02 persistence across CLI processes",
+    "status": "passed",
+    "seconds": 0.055542790999999994,
+    "detail": null
+  },
+  {
+    "test": "MEM-03 candidate excluded",
+    "status": "passed",
+    "seconds": 0.074332958,
+    "detail": null
+  },
+  {
+    "test": "MEM-04 unlinked evidence rejected",
+    "status": "passed",
+    "seconds": 0.047718749999999976,
+    "detail": null
+  },
+  {
+    "test": "MEM-05 verify passing fixture evidence",
+    "status": "passed",
+    "seconds": 0.09883962500000004,
+    "detail": null
+  },
+  {
+    "test": "MEM-06 relevant retrieval",
+    "status": "passed",
+    "seconds": 0.046889291,
+    "detail": null
+  },
+  {
+    "test": "MEM-07 unrelated retrieval",
+    "status": "passed",
+    "seconds": 0.048969041000000046,
+    "detail": null
+  },
+  {
+    "test": "MEM-08 context isolation",
+    "status": "passed",
+    "seconds": 0.048013833000000006,
+    "detail": null
+  },
+  {
+    "test": "MEM-09 single source rejected",
+    "status": "passed",
+    "seconds": 0.047230500000000064,
+    "detail": null
+  },
+  {
+    "test": "MEM-10 corroborate and propose",
+    "status": "passed",
+    "seconds": 0.183143084,
+    "detail": null
+  },
+  {
+    "test": "MEM-11 approve independent regression",
+    "status": "passed",
+    "seconds": 0.1460865,
+    "detail": null
+  },
+  {
+    "test": "MEM-12 archive invalidation",
+    "status": "passed",
+    "seconds": 0.14801816700000003,
+    "detail": null
+  },
+  {
+    "test": "MEM-15 unsafe verification",
+    "status": "passed",
+    "seconds": 0.09587466699999991,
+    "detail": null
+  },
+  {
+    "test": "MEM project isolation",
+    "status": "passed",
+    "seconds": 0.04988354199999989,
+    "detail": null
+  }
+]

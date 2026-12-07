@@ -1,0 +1,124 @@
+[
+  {
+    "test": "MEM-01 record",
+    "status": "passed",
+    "seconds": 0.05245629200000001,
+    "detail": null
+  },
+  {
+    "test": "MEM-02 persistence across CLI processes",
+    "status": "passed",
+    "seconds": 0.04706058300000002,
+    "detail": null
+  },
+  {
+    "test": "MEM-03 candidate excluded",
+    "status": "passed",
+    "seconds": 0.047523542,
+    "detail": null
+  },
+  {
+    "test": "MEM-04 unlinked evidence rejected",
+    "status": "passed",
+    "seconds": 0.046697917000000005,
+    "detail": null
+  },
+  {
+    "test": "MEM-05 verify passing fixture evidence",
+    "status": "passed",
+    "seconds": 0.10059187499999997,
+    "detail": null
+  },
+  {
+    "test": "MEM-06 relevant retrieval",
+    "status": "passed",
+    "seconds": 0.055700584,
+    "detail": null
+  },
+  {
+    "test": "MEM-07 unrelated retrieval",
+    "status": "passed",
+    "seconds": 0.046733040999999975,
+    "detail": null
+  },
+  {
+    "test": "MEM-08 context isolation",
+    "status": "passed",
+    "seconds": 0.04943570800000002,
+    "detail": null
+  },
+  {
+    "test": "MEM-09 single source rejected",
+    "status": "passed",
+    "seconds": 0.04610779199999998,
+    "detail": null
+  },
+  {
+    "test": "MEM-10 corroborate and propose",
+    "status": "passed",
+    "seconds": 0.19575233299999995,
+    "detail": null
+  },
+  {
+    "test": "MEM-11 approve independent regression",
+    "status": "passed",
+    "seconds": 0.15013966700000003,
+    "detail": null
+  },
+  {
+    "test": "MEM-12 archive invalidation",
+    "status": "passed",
+    "seconds": 0.149126125,
+    "detail": null
+  },
+  {
+    "test": "MEM-15 unsafe verification",
+    "status": "passed",
+    "seconds": 0.10133174999999994,
+    "detail": null
+  },
+  {
+    "test": "MEM project isolation",
+    "status": "passed",
+    "seconds": 0.0511779579999998,
+    "detail": null
+  },
+  {
+    "test": "CTX version",
+    "status": "passed",
+    "seconds": 0.15725116699999986,
+    "detail": "ctxloop 0.3.5"
+  },
+  {
+    "test": "CTX-01 build",
+    "status": "passed",
+    "seconds": 0.8956061670000002,
+    "detail": "Graph ready (full build, 0.8s): 8 nodes, 11 edges, 2 communities, 5 code symbols.\n  map:    /private/var/folders/y_/xkbtv2z52pvchypdxsp2c3x5sbp9gb/T/tmpxci1383w/graphify-out/graph.html\n  report: /private/var/folders/y_/xkbtv2z52pvchypdxsp2c3x5sbp9gb/T/tmpxci1383w/graphify-out/GRAPH_REPORT.md\n"
+  },
+  {
+    "test": "CTX-03 cold pack",
+    "status": "passed",
+    "seconds": 0.2022937090000001,
+    "detail": {
+      "characters": 1068,
+      "output": "# Context pack: price employee loyalty\n\ntop matches: price(), Pricing.test_loyalty(), Pricing.test_employee() \u00b7 5 symbols in full \u00b7 2 files \u00b7 budget 8000 tokens\n\n## Core\n\n### price() \u2014 pricing.py:1-2\n```python\ndef price(cents, employee=False, loyalty=False):\n    return round(cents * (0.8 if employee else 0.95 if loyalty else 1))\n```\n\n### Pricing.test_loyalty() \u2014 test_pricing.py:5-5\n```python\n def test_loyalty(self): self.assertEqual(price(10000,False,True),9500)\n```\n\n### Pricing.test_employee() \u2014 test_pricing.py:4-4\n```python\n def test_employee(self): self.assertEqual(price(10000,True,True),8000)\n```\n\n## Supporting code\n\n### Pricing.test_regression() \u2014 test_pricing.py:6-6\n```python\n def test_regression(self): self.assertEqual(price(5000,True,True),4000)\n```\n\n### Pricing \u2014 test_pricing.py:3-6\n```python\nclass Pricing(unittest.TestCase):\n def test_employee(self): self.assertEqual(price(10000,True,True),8000)\n def test_loyalty(self): self.assertEqual(price(10000,False,True),9500)\n def test_regression(self): self.assertEqual(price(5000,True,True),4000)\n```\n"
+    }
+  },
+  {
+    "test": "CTX-02 repeated pack",
+    "status": "passed",
+    "seconds": 0.17265966700000002,
+    "detail": {
+      "characters": 1068,
+      "output": "# Context pack: price employee loyalty\n\ntop matches: price(), Pricing.test_loyalty(), Pricing.test_employee() \u00b7 5 symbols in full \u00b7 2 files \u00b7 budget 8000 tokens\n\n## Core\n\n### price() \u2014 pricing.py:1-2\n```python\ndef price(cents, employee=False, loyalty=False):\n    return round(cents * (0.8 if employee else 0.95 if loyalty else 1))\n```\n\n### Pricing.test_loyalty() \u2014 test_pricing.py:5-5\n```python\n def test_loyalty(self): self.assertEqual(price(10000,False,True),9500)\n```\n\n### Pricing.test_employee() \u2014 test_pricing.py:4-4\n```python\n def test_employee(self): self.assertEqual(price(10000,True,True),8000)\n```\n\n## Supporting code\n\n### Pricing.test_regression() \u2014 test_pricing.py:6-6\n```python\n def test_regression(self): self.assertEqual(price(5000,True,True),4000)\n```\n\n### Pricing \u2014 test_pricing.py:3-6\n```python\nclass Pricing(unittest.TestCase):\n def test_employee(self): self.assertEqual(price(10000,True,True),8000)\n def test_loyalty(self): self.assertEqual(price(10000,False,True),9500)\n def test_regression(self): self.assertEqual(price(5000,True,True),4000)\n```\n"
+    }
+  },
+  {
+    "test": "CTX-07 changed source after rebuild",
+    "status": "passed",
+    "seconds": 0.9492191249999999,
+    "detail": {
+      "characters": 1068
+    }
+  }
+]

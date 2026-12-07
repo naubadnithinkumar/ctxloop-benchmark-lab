@@ -2,7 +2,8 @@
 """Real CLI integration tests; no model required. Run from any directory."""
 import argparse,json,os,pathlib,shutil,subprocess,tempfile,time
 ROOT=pathlib.Path(__file__).resolve().parent
-p=argparse.ArgumentParser();p.add_argument('--suite',choices=['all','memory','ctxloop'],default='all');p.add_argument('--ctxloop',default='ctxloop');p.add_argument('--memory',default='memory-engine');p.add_argument('--output',default='results/e2e.json');a=p.parse_args()
+os.environ['PATH']=str(ROOT/'node_modules/.bin')+os.pathsep+os.environ.get('PATH','')
+p=argparse.ArgumentParser();p.add_argument('--suite',choices=['all','memory','ctxloop'],default='all');p.add_argument('--ctxloop',default='ctxloop');p.add_argument('--memory',default='memory-engine');p.add_argument('--output',default=None);a=p.parse_args()
 rows=[]
 def check(name,fn):
  start=time.monotonic()
@@ -80,6 +81,7 @@ def ctx_suite(root):
  check('CTX-07 changed source after rebuild',changed)
 for name,cli,fn in [('memory',a.memory,memory_suite),('ctxloop',a.ctxloop,ctx_suite)]:
  if a.suite not in ('all',name):continue
- if not shutil.which(cli): rows.append(dict(test=name,status='unavailable',detail=f'{cli} not on PATH'));continue
+ if not shutil.which(cli):
+  detail=f'{cli} not on PATH; run npm install';print(name,'unavailable',detail,flush=True);rows.append(dict(test=name,status='unavailable',detail=detail));continue
  with tempfile.TemporaryDirectory() as tmp: fn(pathlib.Path(tmp))
-out=ROOT/a.output;out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(rows,indent=2));raise SystemExit(0 if rows and all(x['status']=='passed' for x in rows) else 1)
+out=ROOT/(a.output or ('results/e2e.json' if a.suite=='all' else f'results/e2e-{a.suite}.json'));out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(rows,indent=2));raise SystemExit(0 if rows and all(x['status']=='passed' for x in rows) else 1)

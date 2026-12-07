@@ -1,9 +1,11 @@
-# Ctxloop Benchmark Lab — pilot scaffold
-A deterministic JavaScript retail fixture (150 synthetic distractor modules plus pricing), a five-arm runner, hidden acceptance tests, and measured-usage reporting. No simulated savings. This is a one-task pilot, not the full ten-task benchmark.
+# Ctxloop Benchmark Lab
+Requires Node >=22.13, Python >=3.9, authenticated Codex CLI for live runs. Install pinned npm dependencies with npm install (commit the generated lockfile before using npm ci). Local binaries take priority automatically.
 
-## Run
-Requires Python 3 and Node 20+. `cd retail-app && npm test` verifies the baseline. Install the real published Ctxloop and Memory Engine packages on your machine; verify their current CLI/API and configure your coding agent. This environment could not resolve npm and neither package nor coding-agent CLI was installed, so integration is intentionally an explicit adapter boundary, not an invented API.
+    npm install
+    npm run benchmark:e2e
+    npm run benchmark:live -- --runs 1 --modes native
+    npm run benchmark:report
 
-Implement an executable adapter (see ADAPTER.md), then run `python benchmark.py --adapter ./agent-adapter --runs 3` and `python report.py`. Results append to results/runs.jsonl; archive it before changing model or experiment settings. Keep hidden tests outside the agent's accessible sandbox. The runner itself does not enforce isolation.
+Codex uses its configured default model unless --model or BENCH_MODEL is supplied. Set an explicit model for reproducibility. Pricing is optional; set all three BENCH_INPUT_USD_M, BENCH_CACHED_USD_M, BENCH_OUTPUT_USD_M for estimated inference costs. Each run has an experiment ID; report defaults to the latest experiment, or use python3 report.py --experiment ID. Adapter failures stop the experiment and are not coding quality failures.
 
-The approved rule is seeded for the memory arms to test retrieval; the capture-from-PR and supersession experiments remain to be implemented. The native arm has no rule; the AGENTS.md arm is the inexpensive equivalent-information baseline. Compare memory vs AGENTS.md to separate information availability from memory infrastructure value. Synthetic distractors are not representative of a production repository. Use real repositories and multiple tasks before making sales claims.
+See E2E.md for scope and isolation limitations. This is a one-task pilot, not a complete market benchmark. No measured savings are claimed.

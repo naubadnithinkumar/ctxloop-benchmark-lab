@@ -1,0 +1,17 @@
+{
+  "name": "ctxloop-benchmark-lab",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "ctxloop": "0.3.5",
+    "@nithin-naubad/memory-engine": "0.1.1"
+  },
+  "scripts": {
+    "benchmark:e2e": "python3 e2e.py",
+    "benchmark:live": "python3 benchmark.py --adapter ./adapters/codex.sh",
+    "benchmark:report": "python3 report.py"
+  }
+}

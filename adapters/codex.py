@@ -10,8 +10,9 @@ def mem(op,**params):
  r=json.loads(run(['memory-engine'],json.dumps(dict(version=1,operation=op,params=params))))
  if not r.get('ok'):raise RuntimeError(str(r))
  return r['result']
-model=os.environ['BENCH_MODEL'];rates=[float(os.environ[k]) for k in ['BENCH_INPUT_USD_M','BENCH_CACHED_USD_M','BENCH_OUTPUT_USD_M']]
-if any(x<0 for x in rates):raise ValueError('negative price')
+model=os.environ.get('BENCH_MODEL'); keys=['BENCH_INPUT_USD_M','BENCH_CACHED_USD_M','BENCH_OUTPUT_USD_M']
+rates=[float(os.environ[k]) for k in keys] if all(os.environ.get(k) for k in keys) else None
+if rates and any(x<0 for x in rates):raise ValueError('negative price')
 context='';start=time.monotonic()
 if mode in ('memory','combined'):
  # Controlled prior evidence: execute independent corrected fixture outside agent workspace.
@@ -30,7 +31,7 @@ if mode in ('ctxloop','combined'):
  if not pack.strip():raise RuntimeError('Empty context pack')
  context+='\nRepository context:\n'+pack
 setup_seconds=time.monotonic()-start
-raw=run(['codex','exec','--json','--skip-git-repo-check','--sandbox','workspace-write','--model',model,task+context])
+raw=run(['codex','exec','--json','--skip-git-repo-check','--sandbox','workspace-write',*(['--model',model] if model else []),task+context])
 events=[]
 for line in raw.splitlines():
  try:events.append(json.loads(line))
@@ -39,4 +40,4 @@ usage=[x['usage'] for x in events if x.get('type')=='turn.completed' and 'usage'
 if not usage or any(x.get('type') in ('turn.failed','error') for x in events):raise RuntimeError('Missing successful Codex usage events')
 i=sum(x['input_tokens'] for x in usage);c=sum(x['cached_input_tokens'] for x in usage);o=sum(x['output_tokens'] for x in usage)
 if not 0<=c<=i:raise ValueError('Invalid cache telemetry')
-print(json.dumps(dict(input_tokens=i,cached_input_tokens=c,output_tokens=o,cost_usd=((i-c)*rates[0]+c*rates[1]+o*rates[2])/1e6,setup_cost_usd=0,retrieval_cost_usd=0,setup_seconds=setup_seconds,model=model,usage_source='codex turn.completed',cost_source='operator supplied rates; local setup inference zero',context_characters=len(context))))
+print(json.dumps(dict(input_tokens=i,cached_input_tokens=c,output_tokens=o,cost_usd=((i-c)*rates[0]+c*rates[1]+o*rates[2])/1e6 if rates else None,setup_cost_usd=0,retrieval_cost_usd=0,setup_seconds=setup_seconds,model=model or 'codex configured default',usage_source='codex turn.completed',cost_source='operator supplied rates; local setup inference zero',context_characters=len(context))))

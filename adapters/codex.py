@@ -107,7 +107,8 @@ def main():
   r=json.loads(run([binary('memory-engine')],root,env,json.dumps(dict(version=1,operation=op,params=params))))
   if not r.get('ok'):raise AdapterError('dependency','memory-engine: '+str(r)[:500])
   return r['result']
- context='';start=time.monotonic()
+ context='';start=time.monotonic();pack='';budget=None;strategy=os.environ.get('BENCH_CONTEXT_STRATEGY','targeted')
+ if strategy not in ('append','targeted'):raise ValueError('invalid BENCH_CONTEXT_STRATEGY')
  if mode in ('memory','combined'):
   # Controlled prior evidence: execute independent corrected fixture outside agent workspace.
   with tempfile.TemporaryDirectory() as d:
@@ -123,16 +124,20 @@ def main():
   except (OSError,ValueError,KeyError):versions['memory-engine']=None
  if mode in ('ctxloop','combined'):
   ctx=binary('ctxloop');versions['ctxloop']=run([ctx,'--version'],root,env).strip()
-  run([ctx,'build'],root,env);pack=run([ctx,'pack',task,'--budget','8000'],root,env)
+  budget=int(os.environ.get('BENCH_CONTEXT_BUDGET','1000'))
+  if budget<1:raise ValueError('context budget must be positive')
+  run([ctx,'build'],root,env);pack=run([ctx,'pack',task,'--budget',str(budget)],root,env)
   if not pack.strip():raise AdapterError('dependency','Empty context pack')
   context+='\nRepository context:\n'+pack
+  if strategy=='targeted':context+='\nUse the context above as your initial repository map. Start with the referenced implementation and tests. Avoid broad scans or rereading supplied excerpts unless needed to verify correctness. Inspect additional files whenever evidence is insufficient; run tests and preserve behavior.'
  setup_seconds=time.monotonic()-start
  events,usage=codex_turn(codex,task+context,root,env,'workspace-write',model)
  i=sum(x['input_tokens'] for x in usage);c=sum(x['cached_input_tokens'] for x in usage);o=sum(x['output_tokens'] for x in usage)
  if not 0<=c<=i:raise AdapterError('agent_execution','Invalid cache telemetry')
  extra={k:sum(u[k] for u in usage) for k in ('reasoning_output_tokens','cache_write_input_tokens') if all(isinstance(u.get(k),int) for u in usage)}
  tools=sum(1 for x in events if x.get('type')=='item.completed' and (x.get('item') or {}).get('type') in ('command_execution','file_change','mcp_tool_call','web_search'))
- return dict(input_tokens=i,cached_input_tokens=c,output_tokens=o,**extra,turns=len(usage),tool_calls=tools,transient_reconnects=sum(bool(RECONNECT_RE.search(m)) for m in messages(events)),cost_usd=((i-c)*rates[0]+c*rates[1]+o*rates[2])/1e6 if rates else None,setup_cost_usd=0,retrieval_cost_usd=0,setup_seconds=setup_seconds,model=model or 'codex configured default',versions=versions,usage_source='codex turn.completed',cost_source='operator supplied rates; local setup inference zero',context_characters=len(context))
+ commands=[dict(command=(x.get('item') or {}).get('command',''),exit_code=(x.get('item') or {}).get('exit_code'),output_characters=len((x.get('item') or {}).get('aggregated_output') or '')) for x in events if x.get('type')=='item.completed' and (x.get('item') or {}).get('type')=='command_execution']
+ return dict(context_strategy=strategy if budget else None,context_budget=budget,pack_characters=len(pack),uncached_input_tokens=i-c,command_count=len(commands),command_trace=commands,input_tokens=i,cached_input_tokens=c,output_tokens=o,**extra,turns=len(usage),tool_calls=tools,transient_reconnects=sum(bool(RECONNECT_RE.search(m)) for m in messages(events)),cost_usd=((i-c)*rates[0]+c*rates[1]+o*rates[2])/1e6 if rates else None,setup_cost_usd=0,retrieval_cost_usd=0,setup_seconds=setup_seconds,model=model or 'codex configured default',versions=versions,usage_source='codex turn.completed',cost_source='operator supplied rates; local setup inference zero',context_characters=len(context))
 if __name__=='__main__':
  try:print(json.dumps(main()))
  except AdapterError as e:

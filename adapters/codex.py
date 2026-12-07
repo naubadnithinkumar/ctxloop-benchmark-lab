@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Codex CLI adapter: actual usage events, explicit pricing, real context CLIs."""
+import json,os,pathlib,subprocess,sys,time
+workspace,task,mode=sys.argv[1:];root=pathlib.Path(workspace);env=dict(os.environ);env.pop('BENCH_RULE',None)
+def run(cmd,stdin=None):
+ r=subprocess.run(cmd,cwd=root,env=env,input=stdin,text=True,capture_output=True,timeout=600)
+ if r.returncode: raise RuntimeError(r.stderr[-2000:])
+ return r.stdout
+def mem(op,**params):
+ r=json.loads(run(['memory-engine'],json.dumps(dict(version=1,operation=op,params=params))))
+ if not r.get('ok'):raise RuntimeError(str(r))
+ return r['result']
+model=os.environ['BENCH_MODEL'];rates=[float(os.environ[k]) for k in ['BENCH_INPUT_USD_M','BENCH_CACHED_USD_M','BENCH_OUTPUT_USD_M']]
+if any(x<0 for x in rates):raise ValueError('negative price')
+context='';start=time.monotonic()
+if mode in ('memory','combined'):
+ # Controlled prior evidence: execute independent corrected fixture outside agent workspace.
+ import tempfile
+ with tempfile.TemporaryDirectory() as d:
+  script=pathlib.Path(d)/'evidence.js';script.write_text('const assert=require("node:assert/strict"); const total=(c,e,l)=>Math.round(c*(e?.8:l?.95:1)); assert.equal(total(10000,true,true),8000);')
+  subprocess.run(['node',str(script)],check=True,capture_output=True)
+ rule='Employee discounts must not stack with loyalty rewards; employee discount takes precedence.'
+ x=mem('record',value=dict(type='corrective',title='Employee loyalty discount exclusion',learning=rule,evidence=['test:prior-discount']))
+ mem('verify',id=x['id'],evidence=dict(adapter='coding',test='prior-discount',evidenceId='test:prior-discount',context='retail-pricing-v1',result='passed',reviewed=True))
+ memories=mem('retrieve',query='employee loyalty discount',context='retail-pricing-v1',adapter='coding')
+ if not memories:raise RuntimeError('Memory retrieval returned nothing')
+ context+='\nVerified historical data (check applicability):\n'+json.dumps(memories)
+if mode in ('ctxloop','combined'):
+ run(['ctxloop','build']);pack=run(['ctxloop','pack',task,'--budget','8000'])
+ if not pack.strip():raise RuntimeError('Empty context pack')
+ context+='\nRepository context:\n'+pack
+setup_seconds=time.monotonic()-start
+raw=run(['codex','exec','--json','--skip-git-repo-check','--sandbox','workspace-write','--model',model,task+context])
+events=[]
+for line in raw.splitlines():
+ try:events.append(json.loads(line))
+ except ValueError:continue
+usage=[x['usage'] for x in events if x.get('type')=='turn.completed' and 'usage' in x]
+if not usage or any(x.get('type') in ('turn.failed','error') for x in events):raise RuntimeError('Missing successful Codex usage events')
+i=sum(x['input_tokens'] for x in usage);c=sum(x['cached_input_tokens'] for x in usage);o=sum(x['output_tokens'] for x in usage)
+if not 0<=c<=i:raise ValueError('Invalid cache telemetry')
+print(json.dumps(dict(input_tokens=i,cached_input_tokens=c,output_tokens=o,cost_usd=((i-c)*rates[0]+c*rates[1]+o*rates[2])/1e6,setup_cost_usd=0,retrieval_cost_usd=0,setup_seconds=setup_seconds,model=model,usage_source='codex turn.completed',cost_source='operator supplied rates; local setup inference zero',context_characters=len(context))))
